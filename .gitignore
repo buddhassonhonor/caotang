@@ -1,0 +1,13 @@
+# Ignore all story folders containing large media assets
+story*/
+
+# Ignore temp folders
+temp_ffmpeg/
+
+# Ignore media files globally
+*.mp4
+*.wav
+*.png
+*.jpg
+*.jpeg
+*.gif
