@@ -8,7 +8,7 @@ def ensure_dir(path):
     if folder and not os.path.exists(folder):
         os.makedirs(folder, exist_ok=True)
 
-def generate_tts(text, output_path, subscription_key, region, voice_name="zh-CN-YunxiNeural"):
+def generate_tts(text, output_path, subscription_key, region, voice_name="zh-CN-YunzeNeural"):
     url = f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
     headers = {
         "Ocp-Apim-Subscription-Key": subscription_key,
@@ -56,12 +56,15 @@ def main():
     audio_dir = os.path.join(base_dir, "audio")
     ensure_dir(audio_dir + "/")
     
-    voice_name = cfg.get("voice", "zh-CN-YunxiNeural")
+    voice_name = cfg.get("voice", "zh-CN-YunzeNeural")
     
     for page in cfg["pages"]:
         # Determine text
         if page["type"] == "cover":
             text = page.get("title", "") + "。" + page.get("subtitle", "")
+            cover_text = page.get("text", "").strip()
+            if cover_text:
+                text += "。" + cover_text
         else:
             text = page.get("text", "")
             
@@ -71,6 +74,10 @@ def main():
         audio_filename = f"{page['id']}.wav"
         audio_path = os.path.join(audio_dir, audio_filename)
         
+        if page["type"] != "cover" and os.path.exists(audio_path):
+            # Already exists and is correct, skip to save API calls
+            continue
+            
         success = generate_tts(text, audio_path, subscription_key, region, voice_name)
         if success:
             page["audio"] = f"audio/{audio_filename}"

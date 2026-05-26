@@ -58,16 +58,42 @@
 
 ### 🎙️ 铁律 6：配音角色定制与默认值 (TTS Voice Customization)
 - **配音选择规范**：
-  * **默认配音**：`zh-CN-YunxiNeural`（声音洪亮，讲述感极强，适合多数普通故事旁白）。
-  * **高僧/道士/老年/禅意故事专属配音**：`zh-CN-YunzeNeural`（声音深沉、语速缓慢、饱含世事沧桑与出尘智慧，极其契合禅意警世故事）。
-  * **配置方式**：在 `story.json` 中配置顶级 `"voice"` 字段（例如 `"voice": "zh-CN-YunzeNeural"`），`tts_generator.py` 会自动解析并生成对应音色的 wav 文件。若未配置，系统会自动回退使用默认的 `zh-CN-YunxiNeural`。
+  * **默认配音**：`zh-CN-YunzeNeural`（声音深沉、语速缓慢、饱含世事沧桑与出尘智慧，极其契合警世与古典文言故事，作为项目全局默认配音）。
+  * **配置方式**：在 `story.json` 中配置顶级 `"voice"` 字段（例如指定其他音色），`tts_generator.py` 会自动解析并生成对应音色的 wav 文件。若未配置，系统会自动回退使用默认的 `zh-CN-YunzeNeural`。
 
 ---
 
-## 4. 标准 Prompt 模板（内部使用）
+## 4. 官方视觉风格库与 Prompt 模板 (Visual Style Library & Prompt Templates)
 
+为了支持不同故事题材的艺术表达，我们建立了一套多风格选择体系：
+
+### 🎨 风格 A：中式水墨动画风 (Traditional Chinese Folktale Animation)
+- **适用场景**：阅微草堂笔记、聊斋志异等古典神仙鬼怪故事。
+- **视觉特征**：手绘墨线、矿物颜料着色、水墨晕染、连环画动画质感。
+- **标准前缀**：
+  ```text
+  Vertical 9:16 full-frame cinematic Chinese folktale animation still, hand-painted ink linework with mineral pigments.
+  ```
+
+### 🌸 风格 B：禅意写意水墨风 (Zen Minimalist Ink)
+- **适用场景**：佛理禅语、意境散文、诗词意境。
+- **视觉特征**：大面积留白、空灵淡雅、单色墨晕加局部金色/冷色微光、出尘感。
+- **标准前缀**：
+  ```text
+  Vertical 9:16 full-frame cinematic Zen ink painting still, ethereal, minimalist, soft brushstrokes, monochrome with subtle golden washes.
+  ```
+
+### 📷 风格 C：逼真写实禅意风 (Photorealistic Zen - 超清大片质感)
+- **适用场景**：深度哲学哲理、高清写实视觉、强烈虚实对比、需要极致细节和真实光影的故事。
+- **视觉特征**：真实世界质感（木纹、岩石纹理、水面反射）、大光圈浅景深、丁达尔光效（体积光）、纤毫毕现的微观细节、超高分辨率写实。
+- **标准前缀**：
+  ```text
+  Vertical 9:16 full-frame ultra-realistic cinematic photo, high fidelity, 8k resolution, photorealistic, intricate textures, shallow depth of field, serene and transcendent Zen atmosphere.
+  ```
+
+### 🎬 Prompt 组装公式
 ```text
-[Cinematic Chinese folktale animation still...] + [角色A和B的极致细节描述] + [本幕的具体电影机位] + [本幕的具体光影] + [本幕的人物动作与构图细节]
+[选定的风格前缀] + [主体角色的极致细节描述] + [本幕的专业电影机位与景深] + [本幕的具体光影/丁达尔光] + [人物动作与意境构图细节]
 ```
 
 ---
@@ -85,7 +111,7 @@
 python ffmpeg_video_maker.py story目录名
 ```
 
-输出文件：`story目录名/story目录名_output.mp4`
+输出文件：`story目录名/video/story目录名_output.mp4`
 
 ---
 

@@ -93,6 +93,16 @@ def create_subtitle_image(page, cfg, out_path):
             draw.multiline_text((inner_x, inner_y), wrapped_title, font=title_font, fill=text_color, spacing=12)
             if subtitle_text:
                 draw.multiline_text((inner_x, inner_y + 100), wrap_text(subtitle_text, subtitle_font, inner_w), font=subtitle_font, fill=(200, 200, 200, 255), spacing=8)
+        
+        # If cover page has text, also render the story text at the bottom
+        text = page.get("text", "")
+        if text:
+            x1, y1, x2, y2 = boxes["story_bottom"]
+            rounded_rect(draw, (x1 + 6, y1 + 8, x2 + 6, y2 + 8), 26, shadow_fill)
+            rounded_rect(draw, (x1, y1, x2, y2), 26, panel_fill, panel_outline, 2)
+            inner_x, inner_y, inner_w = x1 + 34, y1 + 30, (x2 - x1) - 68
+            wrapped = wrap_text(text, text_font, inner_w)
+            draw.multiline_text((inner_x, inner_y), wrapped, font=text_font, fill=text_color, spacing=12)
     else:
         text = page.get("text", "")
         if text:
@@ -151,9 +161,9 @@ def process_scene(page, cfg, base_dir, scene_index, temp_dir):
     # zoompan 的 s= 参数负责把画面缩回目标分辨率。
     zoom_step = zoom / total_frames if total_frames > 0 else 0
     
-    # 先放大 4 倍（平衡速度与精度），再让 zoompan 输出目标尺寸
-    upscale_w = W * 4
-    upscale_h = H * 4
+    # 先放大 2 倍（平衡速度、画质与精度），再让 zoompan 输出目标尺寸
+    upscale_w = W * 2
+    upscale_h = H * 2
     zoompan_expr = (
         f"zoompan="
         f"z='1.0+{zoom_step}*on':"
@@ -180,14 +190,14 @@ def process_scene(page, cfg, base_dir, scene_index, temp_dir):
     
     # 添加音频
     if audio_path and os.path.exists(audio_path):
-        # 使用 adelay 将音频延后 pre_hold 时间播放
+        # 使用 adelay 将音频延后 pre_hold 时间播放，并使用 apad 填充末尾 exactly post_hold 秒的静音以对齐视频长度
         delay_ms = int(pre_hold * 1000)
-        filter_complex += f";[2:a]adelay={delay_ms}|{delay_ms}[outa]"
+        filter_complex += f";[2:a]adelay={delay_ms}|{delay_ms},apad=pad_dur={post_hold}[outa]"
         cmd.extend(['-t', str(total_duration), '-i', audio_path])
         cmd.extend(['-filter_complex', filter_complex, '-map', '[outv]', '-map', '[outa]'])
     else:
         # 如果没有音频，生成对应时长的静音
-        filter_complex += f";anullsrc=r=44100:cl=stereo[outa]"
+        filter_complex += f";anullsrc=r=44100:cl=stereo:d={total_duration}[outa]"
         cmd.extend(['-filter_complex', filter_complex, '-map', '[outv]', '-map', '[outa]'])
 
     # 编码参数 (使用 NVENC)
@@ -213,8 +223,11 @@ def main():
         sys.exit(1)
         
     cfg = load_json(json_path)
+    video_dir = os.path.join(base_dir, "video")
+    if not os.path.exists(video_dir):
+        os.makedirs(video_dir, exist_ok=True)
     output_name = f"{os.path.basename(os.path.normpath(base_dir))}_output.mp4"
-    output_path = os.path.join(base_dir, output_name)
+    output_path = os.path.join(video_dir, output_name)
     temp_dir = os.path.join(base_dir, "temp_ffmpeg")
     ensure_dir(os.path.join(temp_dir, "test"))
 

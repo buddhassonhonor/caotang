@@ -46,12 +46,12 @@ d:\github\caotang\
   ```bash
   python tts_generator.py story4
   ```
-  *(💡 **配音角色定制化**：支持在 `story.json` 顶级节点中配置 `"voice"` 参数。例如配置 `"voice": "zh-CN-YunzeNeural"` 以使用低沉智慧的“男老年”配音演绎高僧故事；若不指定 `"voice"`，配音脚本将自动回退为默认的经典旁白男声 `"zh-CN-YunxiNeural"`。)*
+  *(💡 **配音角色定制化**：支持在 `story.json` 顶级节点中配置 "voice" 参数以更换其他特色音色；若不指定 "voice"，配音脚本将自动回退并默认使用深沉大气、饱含古典沧桑感的男声 "zh-CN-YunzeNeural" 演绎文言旁白。)*
 - 运行 FFmpeg 底层硬件加速渲染合成命令：
   ```bash
   python ffmpeg_video_maker.py story4
   ```
-- 最终的 1080x1920 竖版精彩成片将输出为该故事目录下的 `story4/story4_output.mp4`！
+- 最终的 1080x1920 竖版精彩成片将输出为该故事目录下的 `story4/video/story4_output.mp4`！
 
 ---
 
